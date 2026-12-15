@@ -67,6 +67,27 @@ def publish(work, target):
             sleep(delay)
 
 
+def ensure_loopback_no_proxy(env):
+    """Keep MinerU's local 127.0.0.1 API off external HTTP proxies."""
+    raw = env.get("NO_PROXY") or env.get("no_proxy") or ""
+    tokens = [item.strip() for item in raw.split(",") if item.strip()]
+    if "*" in tokens:
+        return
+    lower = {item.lower() for item in tokens}
+    for host in ("127.0.0.1", "localhost"):
+        if host not in lower:
+            tokens.append(host)
+            lower.add(host)
+    value = ",".join(tokens)
+    if os.name == "nt":
+        for key in [k for k in env if k.lower() == "no_proxy"]:
+            del env[key]
+        env["NO_PROXY"] = value
+    else:
+        env["NO_PROXY"] = value
+        env["no_proxy"] = value
+
+
 def extract(task, source, engine, lang):
     rel = source.relative_to(task / "raw")
     parent = inside(task / "parsed", task / "parsed" / rel)
@@ -85,6 +106,7 @@ def extract(task, source, engine, lang):
     env = os.environ.copy()
     if engine == "mineru":
         env.setdefault("MINERU_MODEL_SOURCE", "local")
+        ensure_loopback_no_proxy(env)
         command = [exe, "-p", source, "-o", work, *metadata["options"]]
     else:
         command = [exe, source, "-o", work / (source.stem + ".md")]

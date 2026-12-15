@@ -77,9 +77,39 @@ set "PYTHONPATH="
 set "PYTHONHOME="
 set "PATH=%OFFICE_PREFIX%;%OFFICE_PREFIX%\Library\bin;%OFFICE_PREFIX%\Scripts;%OFFICE_PREFIX%\DLLs;%PATH%"
 set "NoDefaultCurrentDirectoryInExePath=1"
+set "NEED_LOOPBACK_NO_PROXY="
+if defined HTTP_PROXY set "NEED_LOOPBACK_NO_PROXY=1"
+if defined HTTPS_PROXY set "NEED_LOOPBACK_NO_PROXY=1"
+if defined ALL_PROXY set "NEED_LOOPBACK_NO_PROXY=1"
+if defined NO_PROXY set "NEED_LOOPBACK_NO_PROXY=1"
+if /i "%~n1"=="mineru" set "NEED_LOOPBACK_NO_PROXY=1"
+if defined NEED_LOOPBACK_NO_PROXY call :ensure_loopback_no_proxy
+set "NEED_LOOPBACK_NO_PROXY="
 if /i "%~1"=="conda" if defined CONDA_EXE goto conda
 %*
 exit /b %ERRORLEVEL%
+
+:ensure_loopback_no_proxy
+if not defined NO_PROXY (
+    set "NO_PROXY=127.0.0.1,localhost"
+    exit /b 0
+)
+if "%NO_PROXY: =%"=="" (
+    set "NO_PROXY=127.0.0.1,localhost"
+    exit /b 0
+)
+if "%NO_PROXY: =%"=="*" exit /b 0
+call :append_no_proxy 127.0.0.1
+call :append_no_proxy localhost
+exit /b 0
+
+:append_no_proxy
+set "NP_CHECK=,%NO_PROXY: =%,"
+call set "NP_STRIPPED=%%NP_CHECK:,%~1,=%%"
+if /i "%NP_STRIPPED%"=="%NP_CHECK%" set "NO_PROXY=%NO_PROXY%,%~1"
+set "NP_CHECK="
+set "NP_STRIPPED="
+exit /b 0
 
 :record_candidate
 if not defined OFFICE_PREFIX (

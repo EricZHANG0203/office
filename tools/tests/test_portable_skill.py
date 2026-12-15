@@ -226,6 +226,46 @@ class PortableSkillTests(unittest.TestCase):
         md, = (task / "parsed").rglob("*.md")
         self.assertIn("portable", md.read_text(encoding="utf-8"))
 
+    def test_runner_preserves_and_enforces_loopback_no_proxy(self):
+        home = self.work / "home-proxy"
+        home.mkdir()
+        env = self.clean_env(home)
+        env["OFFICE_PREFIX"] = sys.prefix
+        for key in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY",
+                    "http_proxy", "https_proxy", "all_proxy", "no_proxy"):
+            env.pop(key, None)
+
+        # Without proxy env vars, do not inject NO_PROXY for generic commands
+        # (preserves Windows registry system proxy for pip / model downloads).
+        r0 = self.run_bat(env, "python", "-c", "import os; print('NO_PROXY=' + os.environ.get('NO_PROXY', ''))")
+        self.assertEqual(r0.returncode, 0, r0.stdout + r0.stderr)
+        self.assertEqual(r0.stdout.strip(), "NO_PROXY=")
+
+        # With HTTP_PROXY set, automatically enforce loopback NO_PROXY.
+        r1 = self.run_bat(dict(env, HTTP_PROXY="http://127.0.0.1:7890"), "python", "-c",
+                          "import os; print(os.environ.get('NO_PROXY', ''))")
+        self.assertEqual(r1.returncode, 0, r1.stdout + r1.stderr)
+        self.assertEqual(r1.stdout.strip(), "127.0.0.1,localhost")
+
+        # Existing NO_PROXY entries are preserved without duplicates.
+        r2 = self.run_bat(dict(env, HTTP_PROXY="http://127.0.0.1:7890", NO_PROXY="corp.local, localhost"),
+                          "python", "-c", "import os; print(os.environ.get('NO_PROXY', ''))")
+        self.assertEqual(r2.returncode, 0, r2.stdout + r2.stderr)
+        self.assertEqual(r2.stdout.strip(), "corp.local, localhost,127.0.0.1")
+
+        # Wildcard NO_PROXY is preserved untouched.
+        r3 = self.run_bat(dict(env, HTTP_PROXY="http://127.0.0.1:7890", NO_PROXY="*"), "python", "-c",
+                          "import os; print(os.environ.get('NO_PROXY', ''))")
+        self.assertEqual(r3.returncode, 0, r3.stdout + r3.stderr)
+        self.assertEqual(r3.stdout.strip(), "*")
+
+        # Direct mineru invocation always gets loopback NO_PROXY even without proxy env vars.
+        mock_mineru = self.work / "mineru.cmd"
+        mock_mineru.write_text("@echo off\r\necho NO_PROXY=%NO_PROXY%\r\n", encoding="ascii")
+        r4 = self.run_bat(env, str(mock_mineru))
+        self.assertEqual(r4.returncode, 0, r4.stdout + r4.stderr)
+        self.assertEqual(r4.stdout.strip(), "NO_PROXY=127.0.0.1,localhost")
+
 
 if __name__ == "__main__":
     unittest.main()

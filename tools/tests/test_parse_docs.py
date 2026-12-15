@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from tools import parse_docs as parse_docs_wrapper
-from tools.parse_docs import publish
+from tools.parse_docs import ensure_loopback_no_proxy, publish
 
 SCRIPT = Path(__file__).resolve().parents[1] / "parse_docs.py"
 
@@ -68,6 +68,19 @@ class ParseDocsTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             publish(work, self.raw)
         self.assertEqual(work.rename.call_count, 3)
+
+    def test_loopback_no_proxy_guard(self):
+        env = {}
+        ensure_loopback_no_proxy(env)
+        self.assertEqual(env["NO_PROXY"], "127.0.0.1,localhost")
+
+        env = {"NO_PROXY": "corp.local, localhost"}
+        ensure_loopback_no_proxy(env)
+        self.assertEqual(env["NO_PROXY"], "corp.local,localhost,127.0.0.1")
+
+        env = {"NO_PROXY": "*"}
+        ensure_loopback_no_proxy(env)
+        self.assertEqual(env["NO_PROXY"], "*")
 
 
 if __name__ == "__main__":

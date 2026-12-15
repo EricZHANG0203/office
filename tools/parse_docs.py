@@ -12,6 +12,7 @@ ENGINES = _MOD.ENGINES
 IMAGES = _MOD.IMAGES
 OFFICE = _MOD.OFFICE
 digest = _MOD.digest
+ensure_loopback_no_proxy = _MOD.ensure_loopback_no_proxy
 extract = _MOD.extract
 find_cached = _MOD.find_cached
 inside = _MOD.inside

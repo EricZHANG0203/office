@@ -63,6 +63,7 @@ powershell -NoProfile -File "<skill-dir>\scripts\setup_office_runtime.ps1" -Mode
 - 存在多个同名 `office` 环境时拒绝猜测，要求显式指定 `OFFICE_PREFIX`；
 - 找不到有效 `office` 环境（必须同时存在 `python.exe` 与 `conda-meta\history`）时直接报错退出，绝不回退到系统 Python 或宿主项目虚拟环境；
 - 运行时强制子进程隔离 `PYTHONHOME`、`PYTHONPATH`、`PYTHONNOUSERSITE=1`、`PYTHONUTF8=1`，不修改宿主终端状态；
+- 当检测到代理环境变量或调用 MinerU 时，自动向子进程 `NO_PROXY` 补充 `127.0.0.1,localhost`（保留已有规则），既防止开启代理/VPN 时 MinerU 3.x 访问本机回环 API 超时，也不破坏普通联网命令对 Windows 系统代理的继承；
 - 单独调用 Torchvision 的脚本需先 `from PIL import Image`，再导入 `torchvision`，避免 Windows 图像 DLL 加载顺序冲突。
 
 ## 4. 环境维护边界

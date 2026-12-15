@@ -1,4 +1,4 @@
-﻿# Windows PowerShell 5.1 and PowerShell 7. Portable preflight check & modelsData binder for office-doc-processor.
+# Windows PowerShell 5.1 and PowerShell 7. Portable preflight check & modelsData binder for office-doc-processor.
 [CmdletBinding(DefaultParameterSetName = 'Check')]
 param(
     [Parameter(ParameterSetName = 'Check')]

@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
+from tools import parse_docs as parse_docs_wrapper
 from tools.parse_docs import publish
 
 SCRIPT = Path(__file__).resolve().parents[1] / "parse_docs.py"
@@ -52,7 +53,7 @@ class ParseDocsTests(unittest.TestCase):
                          "中文 路径/试验.csv", expected=1)
         self.assertIn("total=3 parsed=1 reused=0 skipped=1 failed=1", out)
 
-    @patch("tools.parse_docs.sleep")
+    @patch.object(parse_docs_wrapper._MOD, "sleep")
     def test_short_windows_lock(self, wait):
         locked = PermissionError("busy")
         locked.winerror = 5

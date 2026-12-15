@@ -4,6 +4,7 @@
 !/.agents/skills/
 !/.agents/skills/office-doc-processor/
 !/.agents/skills/office-doc-processor/references/
+!/.agents/skills/office-doc-processor/scripts/
 !/envs/
 !/tools/
 !/tools/tests/
@@ -17,8 +18,12 @@
 !/.agents/skills/office-doc-processor/references/pdf.md
 !/.agents/skills/office-doc-processor/references/pipeline.md
 !/.agents/skills/office-doc-processor/references/powerpoint.md
+!/.agents/skills/office-doc-processor/references/runtime.md
 !/.agents/skills/office-doc-processor/references/tool-updates.md
 !/.agents/skills/office-doc-processor/references/word.md
+!/.agents/skills/office-doc-processor/scripts/parse_docs.py
+!/.agents/skills/office-doc-processor/scripts/run_in_office.bat
+!/.agents/skills/office-doc-processor/scripts/setup_office_runtime.ps1
 !/.gitattributes
 !/.gitignore
 !/AGENTS.md
@@ -29,8 +34,10 @@
 !/tools/init_office.ps1
 !/tools/parse_docs.py
 !/tools/run_in_office.bat
+!/tools/setup_models.ps1
 !/tools/tests/test_env_ownership.py
 !/tools/tests/test_init_office.py
 !/tools/tests/test_office.py
 !/tools/tests/test_parse_docs.py
+!/tools/tests/test_portable_skill.py
 !/tools/tests/test_toolkit.py

@@ -11,15 +11,19 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = ".agents/skills/office-doc-processor"
 REFERENCES = (
     "delivery", "document-parsing", "environment", "excel", "format-and-tools",
-    "literature", "pdf", "pipeline", "powerpoint", "tool-updates", "word",
+    "literature", "pdf", "pipeline", "powerpoint", "runtime", "tool-updates", "word",
 )
+SCRIPTS = ("parse_docs.py", "run_in_office.bat", "setup_office_runtime.ps1")
 FILES = {
     ".gitattributes", ".gitignore", "AGENTS.md", "envs/office.yml", "envs/requirements.txt",
     "tools/check_env.py", "tools/parse_docs.py", "tools/run_in_office.bat",
-    "tools/export_toolkit.py", "tools/init_office.ps1",
+    "tools/export_toolkit.py", "tools/init_office.ps1", "tools/setup_models.ps1",
     "tools/tests/test_env_ownership.py", "tools/tests/test_init_office.py",
-    "tools/tests/test_office.py", "tools/tests/test_parse_docs.py", "tools/tests/test_toolkit.py",
-    f"{SKILL}/SKILL.md", *(f"{SKILL}/references/{name}.md" for name in REFERENCES),
+    "tools/tests/test_office.py", "tools/tests/test_parse_docs.py",
+    "tools/tests/test_portable_skill.py", "tools/tests/test_toolkit.py",
+    f"{SKILL}/SKILL.md",
+    *(f"{SKILL}/scripts/{name}" for name in SCRIPTS),
+    *(f"{SKILL}/references/{name}.md" for name in REFERENCES),
 }
 # Only flag common mistakes. Review the actual text before sharing.
 SENSITIVE = re.compile(
